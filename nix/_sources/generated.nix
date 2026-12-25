@@ -8,10 +8,10 @@
 {
   katex = {
     pname = "katex";
-    version = "v0.19.1";
+    version = "v0.19.2";
     src = fetchurl {
-      url = "https://github.com/KaTeX/KaTeX/releases/download/v0.19.1/katex.tar.gz";
-      sha256 = "sha256-dR4p/7DFvBhPCGkqCqkF/4alnO0H9jWifnKnt7xTA2w=";
+      url = "https://github.com/KaTeX/KaTeX/releases/download/v0.19.2/katex.tar.gz";
+      sha256 = "sha256-iZorD3LxT+YPIxDSX/uKYgM0fYsQcXEBB7XTSOF5w9U=";
     };
   };
   license-buttons = {
