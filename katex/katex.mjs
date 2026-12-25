@@ -14451,7 +14451,9 @@ class MacroExpander {
    * Append an array of tokens to the token stack.
    */
   pushTokens(tokens) {
-    this.stack.push(...tokens);
+    for (var token of tokens) {
+      this.stack.push(token);
+    }
   }
   /**
    * Find an macro argument without expanding tokens and append the array of
@@ -14625,7 +14627,7 @@ class MacroExpander {
     var args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
     if (expansion.numArgs) {
       // paste arguments in place of the placeholders
-      tokens = tokens.slice(); // make a shallow copy
+      var pasted = [];
       for (var i = tokens.length - 1; i >= 0; --i) {
         var tok = tokens[i];
         if (tok.text === "#") {
@@ -14635,15 +14637,24 @@ class MacroExpander {
           tok = tokens[--i]; // next token on stack
           if (tok.text === "#") {
             // ## → #
-            tokens.splice(i + 1, 1); // drop first #
+            pasted.push(tok);
           } else if (/^[1-9]$/.test(tok.text)) {
             // replace the placeholder with the indicated argument
-            tokens.splice(i, 2, ...args[+tok.text - 1]);
+            var arg = args[+tok.text - 1];
+            if (arg === undefined) {
+              throw new ParseError("Not a valid argument number", tok);
+            }
+            for (var j = arg.length - 1; j >= 0; --j) {
+              pasted.push(arg[j]);
+            }
           } else {
             throw new ParseError("Not a valid argument number", tok);
           }
+        } else {
+          pasted.push(tok);
         }
       }
+      tokens = pasted.reverse();
     }
     // Concatenate expansion onto top of stack.
     this.pushTokens(tokens);
@@ -16378,7 +16389,7 @@ var renderToHTMLTree = function renderToHTMLTree(expression, options) {
     return renderError(error, expression, settings);
   }
 };
-var version = "0.19.1";
+var version = "0.19.2";
 var __domTree = {
   Span,
   Anchor,
